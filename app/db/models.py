@@ -1,5 +1,7 @@
-from sqlalchemy import Column, Integer, String, Float, CheckConstraint
+from sqlalchemy import Column, Integer, String, Float, CheckConstraint, DateTime
 from app.db.database import Base
+from datetime import datetime
+import uuid
 
 class Order(Base):
     __tablename__ = "orders"
@@ -14,3 +16,14 @@ class Order(Base):
         CheckConstraint('order_price >= 0', name='check_order_price_positive'),
         CheckConstraint('refunded_amount >= 0', name='check_refunded_amount_positive'),
     )
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
+    agent_id = Column(String, default="agent-1", nullable=False)
+    tool = Column(String, default="process_refund", nullable=False)
+    amount = Column(Float, nullable=False)
+    order_id = Column(String, nullable=False)
+    status = Column(String, nullable=False) # BLOCKED, PAUSED, COMPLETED, RELEASED

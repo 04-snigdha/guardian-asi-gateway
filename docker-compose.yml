@@ -1,6 +1,18 @@
 version: '3.8'
 
 services:
+  dashboard:
+    image: python:3.11-slim
+    container_name: guardian_dashboard
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: bash -c "pip install -r requirements.txt && streamlit run app/dashboard.py --server.port=8501 --server.address=0.0.0.0"
+    ports:
+      - "8501:8501"
+    depends_on:
+      - db
+
   n8n:
     image: docker.n8n.io/n8nio/n8n
     container_name: guardian_n8n
